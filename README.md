@@ -1,7 +1,5 @@
 # youbian-yunnan-skill
 
-![游遍中国·云南篇封面](assets/cover.png)
-
 > 游遍中国·云南篇 — Travel Across China · Yunnan
 
 ## 简介
@@ -11,26 +9,17 @@
 ## 目录结构
 
 ```
-youbian-yunnan-skill/
-├── README.md
+youbian-yunnan/
 ├── SKILL.md
-├── assets/      素材与清单（manifest.json、cover.png）
-├── references/  静态知识库（区划、景点、美食、购物、摄影、专线、线路、交通、题库）
-├── scripts/     地图链接生成脚本
-└── templates/   离线攻略页模板
-```
-
-## 收录规模
-
-- 景点 114、美食 47、购物伴手礼 87、摄影点位 42、人群专线 9、主题线路 10、自测题 54
-- 覆盖 16 市州、129 个县区
+├── references/  静态知识库
+├── assets/      素材与清单
+├── scripts/     脚本
+└── templates/   模板
 
 ## 版本与作者
 
 - 版本：1.0.2
 - 作者：WorkBuddy
-- 许可：MIT
 
 ## 免责说明
-
-本技能仅在支持 SKILL.md 标准的 Agent 平台导入；信息以官方当日公示为准。实时车次、票价、班次、路况、门票、开放时间以 12306、景区官方与导航 App 当日公示为准；不编造车次号、精确票价、里程、入口坐标；在建/未通车铁路与机场不表述为已通。
+本技能仅在支持 SKILL.md 标准的 Agent 平台导入；信息以官方当日公示为准。

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游遍中国·云南篇 · 攻略页模板</title>
+<style>
+  :root{
+    --bg:#f5f1ea; --card:#fff; --ink:#2b2620; --sub:#6b5f52;
+    --brand:#8c2f2f; --brand-2:#c89a4a; --line:#e6dccb;
+    --tag:#f0e6d2; --shadow:0 2px 10px rgba(80,60,30,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:16px}
+  header.top{background:linear-gradient(135deg,var(--brand),#6d2222);color:#fff;padding:22px 16px;border-radius:14px;box-shadow:var(--shadow)}
+  header.top h1{font-size:22px;margin-bottom:6px}
+  header.top p{opacity:.9}
+  .lang-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .lang-bar button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13px}
+  .lang-bar button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  section.block{background:var(--card);border-radius:14px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  section.block h2{font-size:17px;color:var(--brand);border-left:4px solid var(--brand-2);padding-left:10px;margin-bottom:12px}
+  .map-svg{width:100%;height:auto;background:#faf6ee;border-radius:10px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+  .card h3{font-size:15px;margin-bottom:6px}
+  .card .meta{font-size:12px;color:var(--sub);margin:4px 0}
+  .tag{display:inline-block;background:var(--tag);border-radius:6px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  th{color:var(--sub);font-weight:600}
+  .links{display:flex;gap:10px;flex-wrap:wrap}
+  .links a{display:inline-block;border:1px solid var(--brand);color:var(--brand);border-radius:10px;padding:8px 14px;text-decoration:none;font-size:13px}
+  .links a.baidu{border-color:var(--sub);color:var(--sub)}
+  .links a.qq{border-color:var(--brand-2);color:var(--brand-2)}
+  .card .links a{padding:4px 10px;font-size:12px;border-radius:8px}
+  .note{font-size:12px;color:var(--sub);margin-top:8px}
+  footer{font-size:12px;color:var(--sub);text-align:center;padding:20px 0}
+  @media(max-width:600px){.cards{grid-template-columns:1fr}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 data-i18n="title">游遍中国·云南篇</h1>
+    <p data-i18n="subtitle">滇中·滇西北·滇南 出行攻略模板｜替换下方示例 JSON 即可出页</p>
+    <div class="lang-bar">
+      <button data-lang="zh" class="active">中文</button>
+      <button data-lang="en">English</button>
+      <button data-lang="ru">Русский</button>
+      <button data-lang="ja">日本語</button>
+    </div>
+  </header>
+
+  <!-- 1 线路总览示意图 -->
+  <section class="block" id="sec-map">
+    <h2 data-i18n="h_map">① 线路总览示意图</h2>
+    <svg class="map-svg" viewBox="0 0 600 420" role="img" aria-label="云南线路示意图">
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#8c2f2f"/>
+        </marker>
+      </defs>
+      <!-- 云南示意轮廓（非精确省界，仅作地理方位示意） -->
+      <path d="M250,60 L320,70 L345,120 L325,170 L340,225 L310,275 L270,330 L220,310 L195,255 L185,200 L205,140 L215,95 Z"
+            fill="#f3e7d2" stroke="#c89a4a" stroke-width="2"/>
+      <g id="map-routes"></g>
+      <g id="map-points"></g>
+    </svg>
+    <p class="note" data-i18n="map_note">示意图为方位手绘（非精确省界）；点位、连线与类型以示例 JSON 为准；真实导航见文末地图链接区。</p>
+  </section>
+
+  <!-- 2 区域概览 -->
+  <section class="block" id="sec-overview">
+    <h2 data-i18n="h_overview">② 区域概览</h2>
+    <div id="overview-text"></div>
+  </section>
+
+  <!-- 3 交通表 -->
+  <section class="block" id="sec-transport">
+    <h2 data-i18n="h_transport">③ 交通表</h2>
+    <table id="transport-table">
+      <thead><tr><th data-i18n="t_mode">方式</th><th data-i18n="t_desc">参考信息</th><th data-i18n="t_note">备注</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- 4 景点卡片 -->
+  <section class="block" id="sec-attractions">
+    <h2 data-i18n="h_attractions">④ 景点卡片</h2>
+    <div class="cards" id="attraction-cards"></div>
+  </section>
+
+  <!-- 5 美食卡片 -->
+  <section class="block" id="sec-foods">
+    <h2 data-i18n="h_foods">⑤ 美食卡片</h2>
+    <div class="cards" id="food-cards"></div>
+  </section>
+
+  <!-- 6 购物卡片 -->
+  <section class="block" id="sec-shopping">
+    <h2 data-i18n="h_shopping">⑥ 购物卡片</h2>
+    <div class="cards" id="shopping-cards"></div>
+  </section>
+
+  <!-- 7 摄影卡片 -->
+  <section class="block" id="sec-photo">
+    <h2 data-i18n="h_photo">⑦ 摄影卡片</h2>
+    <div class="cards" id="photo-cards"></div>
+  </section>
+
+  <!-- 8 人群专线 -->
+  <section class="block" id="sec-itinerary">
+    <h2 data-i18n="h_itinerary">⑧ 人群专线</h2>
+    <div id="itinerary-list"></div>
+  </section>
+
+  <!-- 9 实用提示 -->
+  <section class="block" id="sec-tips">
+    <h2 data-i18n="h_tips">⑨ 实用提示</h2>
+    <ul id="tips-list"></ul>
+  </section>
+
+  <!-- 10 地图链接区 -->
+  <section class="block" id="sec-links">
+    <h2 data-i18n="h_links">⑩ 地图链接区</h2>
+    <div class="links" id="map-links"></div>
+    <p class="note" data-i18n="links_note">高德为默认入口，百度、腾讯备选；链接在新窗口打开，坐标体系见 scripts/map-links.js。</p>
+  </section>
+
+  <footer data-i18n="footer">图片仅供参考，实景以现场为准｜车次票价开放时间以官方当日公示为准｜游遍中国·云南篇</footer>
+</div>
+
+<script src="../scripts/map-links.js"></script>
+
+<!-- 示例 JSON：替换此数据即可生成完整攻略页。RU/JA 字段级译文待补充，示例中专名标「待补充」。 -->
+<script id="guide-data" type="application/json">
+{
+  "title": {
+    "zh": "昆明·大理·丽江经典 5 日线",
+    "en": "5-Day Kunming · Dali · Lijiang Classic",
+    "ru": "待补充",
+    "ja": "待补充"
+  },
+  "subtitle": {
+    "zh": "滇池·古城·洱海",
+    "en": "Dianchi · Old Towns · Erhai Lake",
+    "ru": "待补充",
+    "ja": "待补充"
+  },
+  "overview": {
+    "zh": "首次到云南，沿滇中—滇西北线串联昆明主城、大理与丽江古城，兼顾高原湖泊、白族与纳西风情。",
+    "en": "First visit to Yunnan: Kunming, Dali and Lijiang old towns along the central-to-northwest route.",
+    "ru": "待补充",
+    "ja": "待补充"
+  },
+  "transport": [
+    {
+      "mode": {
+        "zh": "高铁/动车",
+        "en": "HSR",
+        "ru": "Скорый поезд",
+        "ja": "高速鉄道"
+      },
+      "desc": {
+        "zh": "昆明南、昆明站衔接沪昆、中老铁路方向；大理站衔接大瑞、丽香铁路方向",
+        "en": "Kunming and Dali stations connect HSR, China-Laos and Lijiang-Xiangrail lines",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "note": {
+        "zh": "时刻票价以 12306 为准",
+        "en": "Check 12306 for schedules",
+        "ru": "Расписание на 12306",
+        "ja": "時刻表は12306で確認"
+      }
+    },
+    {
+      "mode": {
+        "zh": "市内交通",
+        "en": "City transport",
+        "ru": "Городской транспорт",
+        "ja": "市内交通"
+      },
+      "desc": {
+        "zh": "地铁+打车，远郊与环海景点可乘公路接驳或环湖专线",
+        "en": "Metro + taxi; coach or lakeside shuttle to suburbs",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "note": {
+        "zh": "高原与高峰时段预留换乘时间",
+        "en": "Allow extra time for altitude and peak hours",
+        "ru": "待补充",
+        "ja": "待补充"
+      }
+    }
+  ],
+  "attractions": [
+    {
+      "name": {
+        "zh": "滇池海埂公园",
+        "en": "Dianchi Lake Haigeng Park",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "高原湖泊 · 红嘴鸥季节",
+        "en": "Alpine lake, winter gulls",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "湖泊",
+        "休闲"
+      ],
+      "city": "昆明",
+      "lng": 102.6588,
+      "lat": 24.9668,
+      "type": "rail"
+    },
+    {
+      "name": {
+        "zh": "大理古城",
+        "en": "Dali Old Town",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "白族风情 · 苍山洱海之间",
+        "en": "Bai ethnic town between Cangshan and Erhai",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "古城",
+        "人文"
+      ],
+      "city": "大理",
+      "lng": 100.2266,
+      "lat": 25.5893,
+      "type": "rail"
+    },
+    {
+      "name": {
+        "zh": "丽江古城",
+        "en": "Lijiang Old Town",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "世界文化遗产 · 纳西风情",
+        "en": "UNESCO heritage, Naxi culture",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "5A",
+        "世遗"
+      ],
+      "city": "丽江",
+      "lng": 100.2335,
+      "lat": 26.8722,
+      "type": "rail"
+    }
+  ],
+  "foods": [
+    {
+      "name": {
+        "zh": "过桥米线",
+        "en": "Crossing-the-bridge Rice Noodles",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "鲜香清鲜 · 滇味代表，起源蒙自",
+        "en": "Yunnan rice noodles, mild broth",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "米线",
+        "小吃"
+      ],
+      "city": "昆明"
+    },
+    {
+      "name": {
+        "zh": "乳扇",
+        "en": "Rushan Milk Fan",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "白族乳制品 · 烤食撒玫瑰糖",
+        "en": "Bai dairy, grilled with rose sugar",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "乳制品",
+        "白族"
+      ],
+      "city": "大理"
+    },
+    {
+      "name": {
+        "zh": "汽锅鸡",
+        "en": "Steam-Pot Chicken",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "清鲜滋补 · 滇菜代表",
+        "en": "Clear steamed chicken, Yunnan classic",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "滇菜",
+        "汤菜"
+      ],
+      "city": "昆明"
+    }
+  ],
+  "shopping": [
+    {
+      "name": {
+        "zh": "普洱茶",
+        "en": "Pu'er Tea",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "后发酵茶 · 生茶熟茶",
+        "en": "Post-fermented tea, raw and ripe",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "茶叶"
+      ],
+      "city": "普洱"
+    },
+    {
+      "name": {
+        "zh": "鲜花饼",
+        "en": "Flower Pastry",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "玫瑰馅 · 滇式糕点",
+        "en": "Rose-flower pastry",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "糕点"
+      ],
+      "city": "昆明"
+    }
+  ],
+  "photoSpots": [
+    {
+      "name": {
+        "zh": "洱海日出",
+        "en": "Erhai Lake Sunrise",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "东岸才村 · 蓝调到晨光",
+        "en": "East shore sunrise, blue hour",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "tags": [
+        "日出",
+        "湖泊"
+      ],
+      "city": "大理",
+      "lng": 100.2650,
+      "lat": 25.7870,
+      "type": "rail"
+    }
+  ],
+  "itineraries": [
+    {
+      "name": {
+        "zh": "滇西北亲子线",
+        "en": "Northwest Yunnan family route",
+        "ru": "待补充",
+        "ja": "待补充"
+      },
+      "meta": {
+        "zh": "5 天 · 6–12 岁",
+        "en": "5 days, ages 6–12",
+        "ru": "待补充",
+        "ja": "待补充"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "zh": "博物馆与热门景区提前实名预约，证件原件入园。",
+      "en": "Book museums and popular sites in advance; bring original ID.",
+      "ru": "Бронируйте заранее, берите оригинал ID.",
+      "ja": "事前予約、身分証原本を持参。"
+    },
+    {
+      "zh": "滇西北高原注意高反与昼夜温差，夏季防晒补水。",
+      "en": "Watch altitude and temperature in the northwest plateau; stay hydrated.",
+      "ru": "待补充",
+      "ja": "待补充"
+    },
+    {
+      "zh": "本篇不代购票、不代预约，价格以官方当日公示为准。",
+      "en": "No booking agency; prices follow official announcements.",
+      "ru": "Без посредников; цены по официальным данным.",
+      "ja": "代行予約なし、料金は公式発表を確認。"
+    }
+  ],
+  "mapPoints": [
+    {
+      "name": "昆明",
+      "lng": 102.7123,
+      "lat": 25.0406,
+      "type": "rail"
+    },
+    {
+      "name": "大理",
+      "lng": 100.2266,
+      "lat": 25.5893,
+      "type": "rail"
+    },
+    {
+      "name": "丽江",
+      "lng": 100.2335,
+      "lat": 26.8722,
+      "type": "rail"
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  const data = JSON.parse(document.getElementById('guide-data').textContent);
+  let lang = 'zh';
+  const M = window.YunnanMapLinks || null;
+  const I18N = {
+    title:{zh:'游遍中国·云南篇',en:'Travel Across China · Yunnan',ru:'待补充',ja:'待补充'},
+    subtitle:{zh:'滇中·滇西北·滇南 出行攻略模板',en:'Central · Northwest · South Yunnan guide template',ru:'待补充',ja:'待补充'},
+    h_map:{zh:'① 线路总览示意图',en:'① Route overview',ru:'待补充',ja:'待补充'},
+    map_note:{zh:'示意图为方位手绘（非精确省界）；点位、连线与类型以示例 JSON 为准。',en:'Schematic sketch (not a precise boundary); points follow the sample JSON.',ru:'待补充',ja:'待补充'},
+    h_overview:{zh:'② 区域概览',en:'② Overview',ru:'待补充',ja:'待补充'},
+    h_transport:{zh:'③ 交通表',en:'③ Transport',ru:'待补充',ja:'待补充'},
+    t_mode:{zh:'方式',en:'Mode',ru:'Вид',ja:'手段'},t_desc:{zh:'参考信息',en:'Details',ru:'Детали',ja:'内容'},t_note:{zh:'备注',en:'Note',ru:'Примечание',ja:'備考'},
+    h_attractions:{zh:'④ 景点卡片',en:'④ Attractions',ru:'待补充',ja:'待补充'},
+    h_foods:{zh:'⑤ 美食卡片',en:'⑤ Food',ru:'待补充',ja:'待补充'},
+    h_shopping:{zh:'⑥ 购物卡片',en:'⑥ Shopping',ru:'待补充',ja:'待补充'},
+    h_photo:{zh:'⑦ 摄影卡片',en:'⑦ Photo spots',ru:'待补充',ja:'待补充'},
+    h_itinerary:{zh:'⑧ 人群专线',en:'⑧ Theme routes',ru:'待补充',ja:'待补充'},
+    h_tips:{zh:'⑨ 实用提示',en:'⑨ Tips',ru:'待补充',ja:'待补充'},
+    h_links:{zh:'⑩ 地图链接区',en:'⑩ Map links',ru:'待补充',ja:'待补充'},
+    links_note:{zh:'高德为默认入口，百度、腾讯备选；链接在新窗口打开。',en:'Amap default; Baidu/Tencent alternatives; open in new tab.',ru:'待补充',ja:'待补充'},
+    footer:{zh:'图片仅供参考，实景以现场为准｜车次票价以官方当日公示为准',en:'Images for reference; schedules and prices follow official notices.',ru:'Фото для справки; расписание и цены по официальным данным.',ja:'画像は参考、時刻・料金は公式発表を確認。'}
+  };
+  function t(obj){return (obj&&obj[lang])||(obj&&obj.zh)||'';}
+  function el(tag, cls, text){
+    const e=document.createElement(tag);
+    if(cls) e.className=cls;
+    if(text!=null) e.textContent=text;
+    return e;
+  }
+  // 云南范围投影：经度 97.53–106.19 → x 120–480；纬度 21.14–29.22 → y 360–40
+  function proj(lng, lat){
+    const x=120+(lng-97.52867)/(106.19243-97.52867)*(480-120);
+    const y=360-(lat-21.14177)/(29.22333-21.14177)*(360-40);
+    return [Math.max(120,Math.min(480,x)), Math.max(40,Math.min(360,y))];
+  }
+  function resolveName(point){
+    return (typeof point.name === 'string') ? point.name : t(point.name);
+  }
+  function mapHrefs(point){
+    const name = resolveName(point);
+    const city = point.city || '云南';
+    const kw = encodeURIComponent(name || '云南');
+    const reg = encodeURIComponent(city);
+    const fallback = {
+      amap: 'https://uri.amap.com/search?keyword='+kw+'&city='+reg,
+      baidu: 'https://map.baidu.com/search/'+kw+'/?region='+reg,
+      qq: 'https://apis.map.qq.com/uri/v1/search?keyword='+kw+'&region='+reg
+    };
+    if(!name) return fallback;
+    if(M && Number.isFinite(+point.lng) && Number.isFinite(+point.lat) && +point.lng!==0 && +point.lat!==0){
+      try{ return M.buildAll({name:name, city:city, lng:+point.lng, lat:+point.lat}); }catch(e){}
+    }
+    if(M){
+      try{
+        return {
+          amap: M.searchLink(name,'amap',city),
+          baidu: M.searchLink(name,'baidu',city),
+          qq: M.searchLink(name,'qq',city)
+        };
+      }catch(e){}
+    }
+    return fallback;
+  }
+  function addMapLinks(container, point){
+    const hrefs=mapHrefs(point);
+    const defs=[['amap','高德'],['baidu','百度'],['qq','腾讯']];
+    defs.forEach(([cls,label])=>{
+      const a=el('a',cls,label);
+      a.href=hrefs[cls];
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      container.appendChild(a);
+    });
+  }
+  function buildCard(item){
+    const d=el('div','card');
+    d.appendChild(el('h3',null,t(item.name)));
+    d.appendChild(el('div','meta',t(item.meta)));
+    const tags=el('div');
+    (item.tags||[]).forEach(x=>tags.appendChild(el('span','tag',String(x))));
+    d.appendChild(tags);
+    const links=el('div','links');
+    addMapLinks(links,item);
+    d.appendChild(links);
+    return d;
+  }
+
+  function renderText(){
+    document.querySelectorAll('[data-i18n]').forEach(e=>{
+      const k=e.dataset.i18n; if(I18N[k]) e.textContent=t(I18N[k]);
+    });
+    document.getElementById('overview-text').textContent=t(data.overview);
+
+    const tb=document.querySelector('#transport-table tbody'); tb.textContent='';
+    data.transport.forEach(r=>{
+      const tr=el('tr');
+      tr.appendChild(el('td',null,t(r.mode)));
+      tr.appendChild(el('td',null,t(r.desc)));
+      tr.appendChild(el('td',null,t(r.note)));
+      tb.appendChild(tr);
+    });
+
+    const groups=[['attraction-cards','attractions'],['food-cards','foods'],['shopping-cards','shopping'],['photo-cards','photoSpots']];
+    groups.forEach(([id,key])=>{
+      const box=document.getElementById(id); box.textContent='';
+      data[key].forEach(item=>box.appendChild(buildCard(item)));
+    });
+
+    const il=document.getElementById('itinerary-list'); il.textContent='';
+    data.itineraries.forEach(i=>{
+      const d=el('div','card');
+      d.appendChild(el('h3',null,t(i.name)));
+      d.appendChild(el('div','meta',t(i.meta)));
+      il.appendChild(d);
+    });
+
+    const tl=document.getElementById('tips-list'); tl.textContent='';
+    data.tips.forEach(x=>tl.appendChild(el('li',null,t(x))));
+
+    const lk=document.getElementById('map-links'); lk.textContent='';
+    const anchor=data.mapPoints&&data.mapPoints[0]?data.mapPoints[0]:{name:{zh:'云南',en:'Yunnan',ru:'待补充',ja:'待补充'},city:'云南'};
+    addMapLinks(lk,anchor);
+
+    drawMap();
+  }
+
+  function drawMap(){
+    const pts=data.mapPoints||[];
+    const gPts=document.getElementById('map-points'); gPts.textContent='';
+    const gRt=document.getElementById('map-routes'); gRt.textContent='';
+    const typeColor={hsr:'#8c2f2f', rail:'#c89a4a', none:'#6b5f52'};
+    const svgNS='http://www.w3.org/2000/svg';
+    for(let i=1;i<pts.length;i++){
+      const a=proj(pts[i-1].lng,pts[i-1].lat), b=proj(pts[i].lng,pts[i].lat);
+      const line=document.createElementNS(svgNS,'line');
+      line.setAttribute('x1',a[0]);line.setAttribute('y1',a[1]);
+      line.setAttribute('x2',b[0]);line.setAttribute('y2',b[1]);
+      line.setAttribute('stroke','#8c2f2f');line.setAttribute('stroke-width','1.6');
+      line.setAttribute('marker-end','url(#arrow)');
+      gRt.appendChild(line);
+    }
+    pts.forEach(p=>{
+      const [x,y]=proj(p.lng,p.lat);
+      const c=document.createElementNS(svgNS,'circle');
+      c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6);
+      c.setAttribute('fill',typeColor[p.type]||'#8c2f2f');
+      gPts.appendChild(c);
+      const txt=document.createElementNS(svgNS,'text');
+      txt.setAttribute('x',x+10);txt.setAttribute('y',y+4);txt.setAttribute('font-size','12');
+      txt.textContent=p.name;
+      gPts.appendChild(txt);
+    });
+  }
+
+  document.querySelectorAll('.lang-bar button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.lang-bar button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); lang=b.dataset.lang; renderText();
+  }));
+  renderText();
+})();
+</script>
+</body>
+</html>
